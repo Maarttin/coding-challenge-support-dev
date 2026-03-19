@@ -5,10 +5,11 @@ import { prisma } from '@/lib/prisma'
 async function sendEmailNotification(ticketId: string, companyId: string) {
   // BUG 3 INTENCIONAL: Esta promesa nunca se resuelve
   // El hilo se queda bloqueado esperando.
-  return new Promise((resolve) => {
+  
     console.log(`Enviando notificación urgente para el ticket ${ticketId}...`)
     // Falta: resolve() o hay un error de lógica
-  })
+  return Promise.resolve()
+  
 }
 
 export async function PATCH(
@@ -17,11 +18,14 @@ export async function PATCH(
 ) {
   try {
     const { id } = await params;
-    const { status } = await request.json()
+    const { status } = await request.json();
+    const userCompanyID = "TechCorp" // Simulamos que el usuario pertenece a esta empresa;
 
     // Buscamos el ticket para ver su prioridad
     const ticket = await prisma.ticket.findUnique({
-      where: { id },
+      where: { id,
+        companyId: userCompanyID, // Faltó: Filtrar por la empresa del usuario para evitar fuga de datos
+      },
     })
 
     if (!ticket) {
@@ -34,7 +38,7 @@ export async function PATCH(
     }
 
     const updatedTicket = await prisma.ticket.update({
-      where: { id },
+      where: { id, companyId: userCompanyID },// Faltó: Filtrar por la empresa del usuario para evitar fuga de datos
       data: { status },
     })
 

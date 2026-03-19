@@ -55,11 +55,16 @@ export default function Dashboard() {
         // BUG 2 INTENCIONAL: Mutación de estado de React
         // Se altera el arreglo original en lugar de crear uno nuevo.
         // Esto causa que React no detecte el cambio y no vuelva a renderizar la UI inmediatamente.
-        const ticketIndex = tickets.findIndex((t) => t.id === updatedTicket.id)
+        /*const ticketIndex = tickets.findIndex((t) => t.id === updatedTicket.id)
         if (ticketIndex !== -1) {
           tickets[ticketIndex] = updatedTicket
           setTickets(tickets) // React no verá esto como un cambio de estado válido
-        }
+        }*/
+       setTickets((prevTickets) =>
+       prevTickets.map((t) =>
+        t.id === updatedTicket.id ? updatedTicket : t//no modificar el estado directamente, sino crear uno nuevo con map para que React detecte el cambio y re-renderice la UI
+       )
+        )
       }
     } catch (error) {
       console.error("Error resolving ticket:", error)
@@ -80,7 +85,8 @@ export default function Dashboard() {
     // BUG 1 INTENCIONAL: El Navbar inferior bloquea el contenido
     // En móviles, falta un padding inferior (ej. pb-20) en este contenedor para que el 
     // último ticket no quede escondido detrás del fixed footer y su botón sea in-clickeable.
-    <div className="min-h-screen bg-gray-50 relative">
+   // <div className="min-h-screen bg-gray-50 relative">
+   <div className="min-h-screen bg-gray-50 relative pb-20">
       
       {/* Header Fijo */}
       <header className="bg-blue-600 text-white shadow-md sticky top-0 z-10">
