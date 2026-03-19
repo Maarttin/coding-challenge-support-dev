@@ -31,3 +31,61 @@ Acabas de iniciar tu día y recibes el siguiente mensaje por Slack de José (Pro
 4. Sube tu código a un repositorio público (GitHub/GitLab) y envíanos el enlace.
 
 **Nota:** Tienes total libertad de usar herramientas de IA para apoyarte. Lo que nos importa es cómo analizas el problema, cómo guías a la IA y la calidad de la solución final. ¡Éxitos!
+
+## Resumen de lo realizado
+
+1. Botón "Resolver" no funciona en móvil
+
+Problema:
+El botón no respondía en dispositivos móviles.
+
+Causa:
+Un footer con position: fixed y alto z-index cubría el contenido, impidiendo la interacción con los elementos detrás.
+
+Solución:
+Se agregó padding-bottom al contenedor principal para evitar que el contenido quedara oculto detrás del footer.
+
+Resultado:
+Los botones vuelven a ser clickeables en móvil.
+
+2. Cambios no se reflejan sin recargar
+
+Problema:
+Al resolver un ticket, la UI no se actualizaba automáticamente.
+
+Causa:
+Se estaba mutando directamente el estado de React (tickets), por lo que React no detectaba cambios.
+
+Solución:
+Se implementó una actualización inmutable del estado usando map.
+
+Resultado:
+La interfaz se actualiza correctamente sin necesidad de recargar la página.
+
+3. Tickets urgentes se quedan cargando
+
+Problema:
+Los tickets con prioridad "Urgente" se quedaban en estado "Resolviendo..." indefinidamente.
+
+Causa:
+Una promesa (sendEmailNotification) nunca se resolvía y bloqueaba el flujo debido al uso de await.
+
+Solución:
+Se eliminó el await para evitar bloquear la ejecución, permitiendo que la notificación se ejecute de forma asíncrona.
+
+Resultado:
+Los tickets se resuelven correctamente sin bloqueos.
+
+4. Fuga de datos entre empresas 
+
+Problema:
+Usuarios podían ver y modificar tickets de otras empresas.
+
+Causa:
+Las consultas a la base de datos no filtraban por companyId.
+
+Solución:
+Se agregó filtrado por companyId en todos los endpoints y validación de pertenencia antes de modificar datos.
+
+Resultado:
+Se garantiza el aislamiento de datos entre empresas.
